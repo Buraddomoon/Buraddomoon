@@ -117,9 +117,11 @@ def argus_eye(p, t):
     p.line((25, 5), (38, 5), "blue")
     p.line((27, 50), (36, 50), "blue")
 
-    # One eye searches across a code line, then fixes its gaze on the break.
-    found = .56 <= t < .92
-    blink = ease(.90, .94) * (1 - ease(.94, 1))
+    # The fault appears before the eye looks down and locks onto it.
+    rupture, look_down, lock_on = .44, .53, .64
+    broken = rupture <= t < .92
+    found = lock_on <= t < .92
+    blink = ease(.90, .94) * (1 - ease(.94, .98))
     openness = 1 - .90 * blink
 
     def lid(points):
@@ -130,13 +132,14 @@ def argus_eye(p, t):
     eye = Pixels()
     eye.polygon(upper + lower[1:-1], "ink")
 
-    look_left = ease(.05, .18)
-    look_right = ease(.20, .47)
-    focus = ease(.47, .56)
-    reset = ease(.91, 1)
-    cx = round(31 + (-7 * look_left + 13 * look_right + 2 * focus) * (1 - reset))
-    cy = 23 + round(2 * focus * (1 - reset))
-    radius = 8 - round(2 * (ease(.56, .62) - ease(.72, .84)))
+    # Sample one smooth horizontal sweep without pausing at the left edge.
+    scan = min(1, t / .46)
+    sweep = -7 * cos(pi * (.5 - 1.5 * scan))
+    focus = ease(look_down, lock_on)
+    reset = ease(.91, .98)
+    cx = 31 + sweep * (1 - reset)
+    cy = 23 + 4 * focus * (1 - reset)
+    radius = 8 - 2 * (ease(lock_on, .70) - ease(.76, .86))
     for x, y in eye.cells:
         distance = (x - cx) ** 2 + (y - cy) ** 2
         if distance > radius ** 2:
@@ -149,22 +152,26 @@ def argus_eye(p, t):
     p.polyline([(x, y - 1) for x, y in upper], "white")
     p.polyline(lower, "white" if found else "gray")
 
-    # A missing section of the code line becomes visible as the eye locks on.
+    # A missing section of the code line sends a spark before the eye reacts.
     p.polyline([(19, 37), (16, 40), (19, 43)], "gray")
     p.polyline([(44, 37), (47, 40), (44, 43)], "gray")
     p.block(22, 39, 5, 2, "gray")
     p.block(29, 39, 4, 2, "gray")
     p.block(35, 39, 7, 2, "gray")
-    if found:
+    if broken:
         p.block(35, 39, 7, 2, "ink")
         p.polyline([(35, 40), (36, 40), (38, 38)], "blue")
         p.polyline([(40, 42), (41, 40), (42, 40)], "blue")
         p.block(38, 40, 2, 2, "white")
+        if t < rupture + .13:
+            spark = round(2 * ease(rupture, rupture + .13))
+            p.put(40 + spark, 37 - spark, "blue")
+    if found:
         # Light runs from the fault through the right rim of the badge.
-        if t < .79:
+        if t < .84:
             trace = [(x, 40) for x in range(48, 53)]
             trace += [(52, y) for y in range(39, 14, -1)]
-            distance = round((len(trace) + 3) * ease(.56, .79))
+            distance = round((len(trace) + 3) * ease(lock_on, .84))
             for x, y in trace[max(0, distance - 4):distance + 1]:
                 p.put(x, y, "blue")
         else:

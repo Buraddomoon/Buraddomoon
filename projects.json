@@ -11,7 +11,7 @@
     "sources": ["https://github.com/Buraddomoon/AEGIS/blob/main/README.md", "https://github.com/Buraddomoon/AEGIS/blob/main/docs/architecture/overview.md"]
   },
   {
-    "slug": "argus-crest",
+    "slug": "argus-crest-v2",
     "name": "ARGUS",
     "repository": "Buraddomoon/ARGUS",
     "category": "APPLICATION SECURITY",
