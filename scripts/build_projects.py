@@ -102,61 +102,58 @@ def check(p, x, y, color="white", progress=1):
         p.line(points[1], (x + 3 + 7 * q, y + 6 - 7 * q), color)
 
 
-def vulnerability_discovery(p, t):
+def argus_eye(p, t):
     def ease(start, end):
         progress = max(0, min(1, (t - start) / (end - start)))
         return progress * progress * (3 - 2 * progress)
 
-    # The magnifier enlarges the actual pixels under it until it finds a flaw.
-    code = Pixels()
-    for x, y, end in [(11, 22, 26), (14, 27, 30), (14, 33, 34), (11, 39, 25)]:
-        code.line((x, y), (end, y), "gray")
-    found = .46 <= t < .89
-    if found:
-        code.line((14, 33), (20, 33), "blue")
-        code.line((22, 33), (34, 33), "blue")
-        code.put(21, 33, "ink")
-        code.block(8, 32, 3, 3, "blue")
-    p.polyline([(10, 4), (31, 4), (39, 12), (39, 46), (7, 46), (7, 7)], "white", True)
-    p.polyline([(31, 4), (31, 12), (39, 12)], "gray")
-    p.polyline([(17, 9), (13, 13), (17, 17)], "blue")
-    p.line((20, 17), (24, 9), "blue")
-    p.polyline([(27, 9), (31, 13), (27, 17)], "blue")
-    for (x, y), color in code.cells.items():
+    # One eye searches across a code line, then fixes its gaze on the break.
+    found = .56 <= t < .92
+    blink = ease(.90, .94) * (1 - ease(.94, 1))
+    openness = 1 - .90 * blink
+
+    def lid(points):
+        return [(x, round(22 + (y - 22) * openness)) for x, y in points]
+
+    upper = lid([(4, 22), (12, 14), (22, 9), (31, 8), (40, 9), (50, 14), (58, 22)])
+    lower = lid([(58, 22), (50, 29), (40, 34), (31, 36), (22, 34), (12, 29), (4, 22)])
+    eye = Pixels()
+    eye.polygon(upper + lower[1:-1], "ink")
+
+    look_left = ease(.05, .18)
+    look_right = ease(.20, .47)
+    focus = ease(.47, .56)
+    reset = ease(.91, 1)
+    cx = round(31 + (-9 * look_left + 19 * look_right + 2 * focus) * (1 - reset))
+    cy = 22 + round(3 * focus * (1 - reset))
+    radius = 9 - round(2 * (ease(.56, .62) - ease(.72, .84)))
+    for x, y in eye.cells:
+        distance = (x - cx) ** 2 + (y - cy) ** 2
+        if distance > radius ** 2:
+            continue
+        pupil = (x - cx) ** 2 + (y - cy) ** 2 <= 4 ** 2
+        reflection = cx - 4 <= x <= cx - 2 and cy - 5 <= y <= cy - 3
+        color = "white" if reflection else "ink" if pupil else "blue"
         p.put(x, y, color)
+    p.polyline(upper, "white")
+    p.polyline([(x, y - 1) for x, y in upper], "white")
+    p.polyline(lower, "gray")
 
-    travel = ease(.04, .46) * (1 - ease(.87, 1))
-    cx, cy = round(18 + 20 * travel), round(22 + 8 * travel)
-    impact = ease(.46, .51) * (1 - ease(.51, .60))
-    radius = round(10 + 3 * travel + 2 * impact)
-    handle_start = (cx + round(radius * .63), cy + round(radius * .63))
-    handle_end = (handle_start[0] + 9, handle_start[1] + 9)
-    p.polygon([handle_start, (handle_start[0] + 3, handle_start[1] - 3),
-               (handle_end[0] + 3, handle_end[1] - 3), handle_end], "blue")
-    p.line((handle_start[0] + 2, handle_start[1] - 2),
-           (handle_end[0] + 2, handle_end[1] - 2), "white")
-    for y in range(cy - radius, cy + radius + 1):
-        for x in range(cx - radius, cx + radius + 1):
-            d = (x - cx) ** 2 + (y - cy) ** 2
-            if d <= radius ** 2:
-                if d >= (radius - 2) ** 2:
-                    p.put(x, y, "white")
-                else:
-                    source = (cx + (x - cx) // 2, cy + (y - cy) // 2)
-                    p.put(x, y, "ink" if found else code.cells.get(source, "ink"))
-
+    # A missing section of the code line becomes visible as the eye locks on.
+    p.polyline([(11, 41), (7, 45), (11, 49)], "gray")
+    p.polyline([(52, 41), (56, 45), (52, 49)], "gray")
+    p.block(16, 44, 7, 2, "gray")
+    p.block(27, 44, 6, 2, "gray")
+    p.block(37, 44, 13, 2, "gray")
     if found:
-        # The clipped-in warning replaces the enlarged code at the discovery beat.
-        size = round(5 + 5 * ease(.46, .57))
-        p.polygon([(cx, cy - size), (cx + size, cy + size - 3),
-                   (cx - size, cy + size - 3)], "blue")
-        p.block(cx - 1, cy - size // 3, 3, size // 2, "ink")
-        if size >= 8:
-            p.block(cx - 1, cy + size // 2 - 1, 3, 2, "ink")
-        if t < .63:
-            accent = round(3 * ease(.46, .63))
-            p.put(cx + radius + 1 + accent, cy - 6 - accent, "blue")
-            p.put(cx + 5 + accent, cy - radius - 1 - accent, "blue")
+        p.block(37, 44, 13, 2, "ink")
+        p.polyline([(36, 44), (41, 44), (43, 42)], "blue")
+        p.polyline([(46, 47), (48, 45), (50, 45)], "blue")
+        p.block(44, 44, 2, 2, "white")
+        if t < .71:
+            spark = round(3 * ease(.56, .71))
+            p.put(45 - spark, 40 - spark, "blue")
+            p.put(48 + spark, 42 - spark, "blue")
 
 
 def frame(emblem, t):
@@ -337,8 +334,8 @@ def frame(emblem, t):
             check(p,26,22,progress=min(1,(t-.55)/.16))
         p.line((21,52),(41,52),"gray")
         p.block(28,51,7,3,"blue" if t<.7 else "white")
-    elif emblem == "vulnerability-discovery":
-        vulnerability_discovery(p, t)
+    elif emblem == "argus-eye":
+        argus_eye(p, t)
     elif emblem == "rewind":
         p.circle(31,26,22,"gray",-.18*pi,1.55*pi)
         p.circle(31,26,18,"blue",.10*pi,1.65*pi)
