@@ -103,40 +103,67 @@ def check(p, x, y, color="white", progress=1):
 
 
 def risk_queue(p, t):
-    # Findings move from an unordered inbox into a risk-ranked fix queue.
-    def progress(start, stop):
-        fraction = max(0, min(1, (t - start) / (stop - start)))
+    def progress(time, start, stop):
+        fraction = max(0, min(1, (time - start) / (stop - start)))
         return fraction * fraction * (3 - 2 * fraction)
 
-    for row in (8, 23, 38):
-        for x in (4, 36):
-            p.polyline([(x, row + 6), (x, row + 10), (x + 4, row + 10)], "gray")
-            p.polyline([(x + 19, row), (x + 23, row), (x + 23, row + 4)], "gray")
-    p.line((62, 11), (62, 45), "gray")
-    for rank, row in enumerate((12, 27, 42)):
-        p.block(61, row, 3, 2, ("white", "blue", "gray")[rank])
+    # Findings are attached to lines of code before becoming priority cards.
+    p.polyline([(5, 5), (22, 5), (28, 11), (28, 46),
+                (3, 46), (3, 7)], "white", True)
+    p.polyline([(22, 5), (22, 11), (28, 11)], "gray")
+    p.polyline([(10, 10), (7, 13), (10, 16)], "blue")
+    p.line((12, 16), (15, 10), "blue")
+    p.polyline([(17, 10), (20, 13), (17, 16)], "blue")
+    p.line((6, 18), (25, 18), "gray")
+    for x, y, length in [(8, 21, 9), (11, 24, 11), (11, 29, 7),
+                         (8, 32, 13), (11, 37, 11), (8, 42, 7)]:
+        p.line((x, y), (x + length, y), "gray")
 
-    for severity, color, x, y in [
-        (1, "gray", 4 + 32 * progress(.68, .82), 8 + 30 * progress(.51, .68)),
-        (2, "blue", 4 + 32 * progress(.36, .51), 23),
-        (3, "white", 4 + 32 * progress(.08, .21), 38 - 30 * progress(.21, .36)),
-    ]:
-        x, y = round(x), round(y)
-        p.block(x, y, 24, 11, "ink")
+    for y in (8, 23, 38):
+        p.polyline([(36, y + 6), (36, y + 10), (40, y + 10)], "gray")
+        p.polyline([(55, y), (59, y), (59, y + 4)], "gray")
+    p.line((62, 11), (62, 45), "gray")
+
+    findings = [
+        # Severity, color, source line, destination row, detection, departure, arrival
+        (3, "white", 37, 8, .16, .26, .46),
+        (2, "blue", 29, 23, .10, .43, .61),
+        (1, "gray", 24, 38, .06, .60, .78),
+    ]
+    for severity, color, source_y, target_y, found, leave, arrive in findings:
+        if t >= found:
+            p.block(5, source_y - 1, 2, 3, color)
+            p.line((11, source_y), (22 if severity != 2 else 18, source_y), color)
+            if t < leave:
+                p.line((24, source_y), (27, source_y), "blue")
+        p.block(61, target_y + 4, 3, 2, color if t >= arrive else "gray")
+        if leave <= t < arrive:
+            mid = (leave + arrive) / 2
+            x = round(25 + 7 * progress(t, leave, mid) + 6 * progress(t, mid, arrive))
+            y = round(source_y + (target_y + 5 - source_y) * progress(t, mid, arrive))
+            p.block(x, y - 1, 3, 3, color)
+            p.line((max(25, x - 3), y), (x - 1, y), "blue")
+        if t < arrive:
+            continue
+
+        x, y = 36, target_y
         p.polyline([(x + 2, y), (x + 23, y), (x + 23, y + 8),
                     (x + 21, y + 10), (x, y + 10), (x, y + 2)], color, True)
         for column in range(severity):
             height = 2 + 2 * column
             p.block(x + 4 + 3 * column, y + 8 - height, 2, height, color)
-        p.line((x + 15, y + 4), (x + 20, y + 4), color)
-        p.line((x + 15, y + 6), (x + 18, y + 6), "gray")
+        if severity == 3:
+            p.block(x + 17, y + 2, 2, 4, color)
+            p.block(x + 17, y + 7, 2, 2, color)
+        else:
+            p.line((x + 15, y + 4), (x + 20, y + 4), color)
+            p.line((x + 15, y + 6), (x + 18, y + 6), "gray")
+        if t < arrive + .09:
+            accent = round(20 * progress(t, arrive, arrive + .09))
+            p.block(x + accent, y, 3, 1, "blue" if severity == 3 else "white")
 
-    # The urgent card docks first. A short accent travels along its top edge.
-    if .36 <= t < .51:
-        x = 36 + round(20 * progress(.36, .51))
-        p.block(x, 8, 3, 1, "blue")
-    p.polyline([(29, 49), (33, 49), (33, 47), (36, 50), (33, 53),
-                (33, 51), (29, 51)], "blue", True)
+    p.polyline([(28, 49), (33, 49), (33, 47), (37, 50), (33, 53),
+                (33, 51), (28, 51)], "blue", True)
 
 
 def frame(emblem, t):
