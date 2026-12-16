@@ -107,16 +107,26 @@ def argus_eye(p, t):
         progress = max(0, min(1, (t - start) / (end - start)))
         return progress * progress * (3 - 2 * progress)
 
+    # The code window and the eye share a chamfered insignia.
+    border = [(17, 5), (46, 5), (55, 14), (55, 41),
+              (46, 50), (17, 50), (8, 41), (8, 14)]
+    p.block(18, 51, 28, 2, "gray")
+    p.polyline(border, "white", True)
+    p.polyline([(18, 8), (45, 8), (52, 15), (52, 40),
+                (45, 47), (18, 47), (11, 40), (11, 15)], "gray", True)
+    p.line((25, 5), (38, 5), "blue")
+    p.line((27, 50), (36, 50), "blue")
+
     # One eye searches across a code line, then fixes its gaze on the break.
     found = .56 <= t < .92
     blink = ease(.90, .94) * (1 - ease(.94, 1))
     openness = 1 - .90 * blink
 
     def lid(points):
-        return [(x, round(22 + (y - 22) * openness)) for x, y in points]
+        return [(x, round(23 + (y - 23) * openness)) for x, y in points]
 
-    upper = lid([(4, 22), (12, 14), (22, 9), (31, 8), (40, 9), (50, 14), (58, 22)])
-    lower = lid([(58, 22), (50, 29), (40, 34), (31, 36), (22, 34), (12, 29), (4, 22)])
+    upper = lid([(14, 23), (20, 17), (27, 14), (36, 14), (43, 17), (49, 23)])
+    lower = lid([(49, 23), (43, 29), (36, 32), (27, 32), (20, 29), (14, 23)])
     eye = Pixels()
     eye.polygon(upper + lower[1:-1], "ink")
 
@@ -124,9 +134,9 @@ def argus_eye(p, t):
     look_right = ease(.20, .47)
     focus = ease(.47, .56)
     reset = ease(.91, 1)
-    cx = round(31 + (-9 * look_left + 19 * look_right + 2 * focus) * (1 - reset))
-    cy = 22 + round(3 * focus * (1 - reset))
-    radius = 9 - round(2 * (ease(.56, .62) - ease(.72, .84)))
+    cx = round(31 + (-7 * look_left + 13 * look_right + 2 * focus) * (1 - reset))
+    cy = 23 + round(2 * focus * (1 - reset))
+    radius = 8 - round(2 * (ease(.56, .62) - ease(.72, .84)))
     for x, y in eye.cells:
         distance = (x - cx) ** 2 + (y - cy) ** 2
         if distance > radius ** 2:
@@ -137,23 +147,28 @@ def argus_eye(p, t):
         p.put(x, y, color)
     p.polyline(upper, "white")
     p.polyline([(x, y - 1) for x, y in upper], "white")
-    p.polyline(lower, "gray")
+    p.polyline(lower, "white" if found else "gray")
 
     # A missing section of the code line becomes visible as the eye locks on.
-    p.polyline([(11, 41), (7, 45), (11, 49)], "gray")
-    p.polyline([(52, 41), (56, 45), (52, 49)], "gray")
-    p.block(16, 44, 7, 2, "gray")
-    p.block(27, 44, 6, 2, "gray")
-    p.block(37, 44, 13, 2, "gray")
+    p.polyline([(19, 37), (16, 40), (19, 43)], "gray")
+    p.polyline([(44, 37), (47, 40), (44, 43)], "gray")
+    p.block(22, 39, 5, 2, "gray")
+    p.block(29, 39, 4, 2, "gray")
+    p.block(35, 39, 7, 2, "gray")
     if found:
-        p.block(37, 44, 13, 2, "ink")
-        p.polyline([(36, 44), (41, 44), (43, 42)], "blue")
-        p.polyline([(46, 47), (48, 45), (50, 45)], "blue")
-        p.block(44, 44, 2, 2, "white")
-        if t < .71:
-            spark = round(3 * ease(.56, .71))
-            p.put(45 - spark, 40 - spark, "blue")
-            p.put(48 + spark, 42 - spark, "blue")
+        p.block(35, 39, 7, 2, "ink")
+        p.polyline([(35, 40), (36, 40), (38, 38)], "blue")
+        p.polyline([(40, 42), (41, 40), (42, 40)], "blue")
+        p.block(38, 40, 2, 2, "white")
+        # Light runs from the fault through the right rim of the badge.
+        if t < .79:
+            trace = [(x, 40) for x in range(48, 53)]
+            trace += [(52, y) for y in range(39, 14, -1)]
+            distance = round((len(trace) + 3) * ease(.56, .79))
+            for x, y in trace[max(0, distance - 4):distance + 1]:
+                p.put(x, y, "blue")
+        else:
+            p.polyline([(52, 37), (52, 40), (48, 44)], "blue")
 
 
 def frame(emblem, t):
