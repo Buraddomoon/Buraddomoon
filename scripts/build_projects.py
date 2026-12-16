@@ -102,68 +102,61 @@ def check(p, x, y, color="white", progress=1):
         p.line(points[1], (x + 3 + 7 * q, y + 6 - 7 * q), color)
 
 
-def risk_queue(p, t):
-    def progress(time, start, stop):
-        fraction = max(0, min(1, (time - start) / (stop - start)))
-        return fraction * fraction * (3 - 2 * fraction)
+def vulnerability_discovery(p, t):
+    def ease(start, end):
+        progress = max(0, min(1, (t - start) / (end - start)))
+        return progress * progress * (3 - 2 * progress)
 
-    # Findings are attached to lines of code before becoming priority cards.
-    p.polyline([(5, 5), (22, 5), (28, 11), (28, 46),
-                (3, 46), (3, 7)], "white", True)
-    p.polyline([(22, 5), (22, 11), (28, 11)], "gray")
-    p.polyline([(10, 10), (7, 13), (10, 16)], "blue")
-    p.line((12, 16), (15, 10), "blue")
-    p.polyline([(17, 10), (20, 13), (17, 16)], "blue")
-    p.line((6, 18), (25, 18), "gray")
-    for x, y, length in [(8, 21, 9), (11, 24, 11), (11, 29, 7),
-                         (8, 32, 13), (11, 37, 11), (8, 42, 7)]:
-        p.line((x, y), (x + length, y), "gray")
+    # The magnifier enlarges the actual pixels under it until it finds a flaw.
+    code = Pixels()
+    for x, y, end in [(11, 22, 26), (14, 27, 30), (14, 33, 34), (11, 39, 25)]:
+        code.line((x, y), (end, y), "gray")
+    found = .46 <= t < .89
+    if found:
+        code.line((14, 33), (20, 33), "blue")
+        code.line((22, 33), (34, 33), "blue")
+        code.put(21, 33, "ink")
+        code.block(8, 32, 3, 3, "blue")
+    p.polyline([(10, 4), (31, 4), (39, 12), (39, 46), (7, 46), (7, 7)], "white", True)
+    p.polyline([(31, 4), (31, 12), (39, 12)], "gray")
+    p.polyline([(17, 9), (13, 13), (17, 17)], "blue")
+    p.line((20, 17), (24, 9), "blue")
+    p.polyline([(27, 9), (31, 13), (27, 17)], "blue")
+    for (x, y), color in code.cells.items():
+        p.put(x, y, color)
 
-    for y in (8, 23, 38):
-        p.polyline([(36, y + 6), (36, y + 10), (40, y + 10)], "gray")
-        p.polyline([(55, y), (59, y), (59, y + 4)], "gray")
-    p.line((62, 11), (62, 45), "gray")
+    travel = ease(.04, .46) * (1 - ease(.87, 1))
+    cx, cy = round(18 + 20 * travel), round(22 + 8 * travel)
+    impact = ease(.46, .51) * (1 - ease(.51, .60))
+    radius = round(10 + 3 * travel + 2 * impact)
+    handle_start = (cx + round(radius * .63), cy + round(radius * .63))
+    handle_end = (handle_start[0] + 9, handle_start[1] + 9)
+    p.polygon([handle_start, (handle_start[0] + 3, handle_start[1] - 3),
+               (handle_end[0] + 3, handle_end[1] - 3), handle_end], "blue")
+    p.line((handle_start[0] + 2, handle_start[1] - 2),
+           (handle_end[0] + 2, handle_end[1] - 2), "white")
+    for y in range(cy - radius, cy + radius + 1):
+        for x in range(cx - radius, cx + radius + 1):
+            d = (x - cx) ** 2 + (y - cy) ** 2
+            if d <= radius ** 2:
+                if d >= (radius - 2) ** 2:
+                    p.put(x, y, "white")
+                else:
+                    source = (cx + (x - cx) // 2, cy + (y - cy) // 2)
+                    p.put(x, y, "ink" if found else code.cells.get(source, "ink"))
 
-    findings = [
-        # Severity, color, source line, destination row, detection, departure, arrival
-        (3, "white", 37, 8, .16, .26, .46),
-        (2, "blue", 29, 23, .10, .43, .61),
-        (1, "gray", 24, 38, .06, .60, .78),
-    ]
-    for severity, color, source_y, target_y, found, leave, arrive in findings:
-        if t >= found:
-            p.block(5, source_y - 1, 2, 3, color)
-            p.line((11, source_y), (22 if severity != 2 else 18, source_y), color)
-            if t < leave:
-                p.line((24, source_y), (27, source_y), "blue")
-        p.block(61, target_y + 4, 3, 2, color if t >= arrive else "gray")
-        if leave <= t < arrive:
-            mid = (leave + arrive) / 2
-            x = round(25 + 7 * progress(t, leave, mid) + 6 * progress(t, mid, arrive))
-            y = round(source_y + (target_y + 5 - source_y) * progress(t, mid, arrive))
-            p.block(x, y - 1, 3, 3, color)
-            p.line((max(25, x - 3), y), (x - 1, y), "blue")
-        if t < arrive:
-            continue
-
-        x, y = 36, target_y
-        p.polyline([(x + 2, y), (x + 23, y), (x + 23, y + 8),
-                    (x + 21, y + 10), (x, y + 10), (x, y + 2)], color, True)
-        for column in range(severity):
-            height = 2 + 2 * column
-            p.block(x + 4 + 3 * column, y + 8 - height, 2, height, color)
-        if severity == 3:
-            p.block(x + 17, y + 2, 2, 4, color)
-            p.block(x + 17, y + 7, 2, 2, color)
-        else:
-            p.line((x + 15, y + 4), (x + 20, y + 4), color)
-            p.line((x + 15, y + 6), (x + 18, y + 6), "gray")
-        if t < arrive + .09:
-            accent = round(20 * progress(t, arrive, arrive + .09))
-            p.block(x + accent, y, 3, 1, "blue" if severity == 3 else "white")
-
-    p.polyline([(28, 49), (33, 49), (33, 47), (37, 50), (33, 53),
-                (33, 51), (28, 51)], "blue", True)
+    if found:
+        # The clipped-in warning replaces the enlarged code at the discovery beat.
+        size = round(5 + 5 * ease(.46, .57))
+        p.polygon([(cx, cy - size), (cx + size, cy + size - 3),
+                   (cx - size, cy + size - 3)], "blue")
+        p.block(cx - 1, cy - size // 3, 3, size // 2, "ink")
+        if size >= 8:
+            p.block(cx - 1, cy + size // 2 - 1, 3, 2, "ink")
+        if t < .63:
+            accent = round(3 * ease(.46, .63))
+            p.put(cx + radius + 1 + accent, cy - 6 - accent, "blue")
+            p.put(cx + 5 + accent, cy - radius - 1 - accent, "blue")
 
 
 def frame(emblem, t):
@@ -344,8 +337,8 @@ def frame(emblem, t):
             check(p,26,22,progress=min(1,(t-.55)/.16))
         p.line((21,52),(41,52),"gray")
         p.block(28,51,7,3,"blue" if t<.7 else "white")
-    elif emblem == "risk-queue":
-        risk_queue(p, t)
+    elif emblem == "vulnerability-discovery":
+        vulnerability_discovery(p, t)
     elif emblem == "rewind":
         p.circle(31,26,22,"gray",-.18*pi,1.55*pi)
         p.circle(31,26,18,"blue",.10*pi,1.65*pi)
@@ -486,7 +479,7 @@ def badge(project, still=None):
 
 
 def export_gif(project, target):
-    # Render at 20 fps and hold the sorted queue before restarting the sequence.
+    # Render the badge at 20 fps for a continuous GIF loop.
     count = round(project.get("animation_seconds", 4) * 20)
     with TemporaryDirectory() as scratch:
         frames = []

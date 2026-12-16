@@ -7,7 +7,7 @@ I'm a **Systems Analysis and Development graduate**, working in **DevOps at Chin
 <!-- PROJECTS:START -->
 <p align="center">
   <a href="https://github.com/Buraddomoon/AEGIS"><img src="./assets/projects/aegis.svg" width="30%" alt="ÆGIS — Detection validation &amp; evidence. Security automation. Open repository." /></a>
-  <a href="https://github.com/Buraddomoon/ARGUS"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/projects/argus-triage.svg" /><img src="./assets/projects/argus-triage.gif" width="30%" alt="ARGUS — Code vulnerabilities, ranked by risk. Application security. Open repository." /></picture></a>
+  <a href="https://github.com/Buraddomoon/ARGUS"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/projects/argus-discovery.svg" /><img src="./assets/projects/argus-discovery.gif" width="30%" alt="ARGUS — Finding vulnerabilities in code. Application security. Open repository." /></picture></a>
   <a href="https://github.com/Buraddomoon/reversible-debugger"><img src="./assets/projects/rewind.svg" width="30%" alt="Rewind — Explore execution in both directions. Developer tools. Open repository." /></a>
 </p>
 

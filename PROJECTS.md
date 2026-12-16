@@ -12,7 +12,7 @@ The generator rebuilds the SVGs and the README section between `PROJECTS:START` 
 
 Use verified descriptions and source links. Keep `summary` brief enough for one line and `stack` to a few technologies. For a project still being planned, use `status` in place of `stack`. New drawings can be added to `frame()` in the generator. Each emblem has its own animation and a static fallback for reduced motion.
 
-ARGUS uses an animated GIF. After editing its artwork, run `python3 scripts/build_projects.py --export-gifs` with ImageMagick installed. Its SVG shows the final priority queue for readers who prefer reduced motion.
+ARGUS uses an animated GIF. After editing its artwork, run `python3 scripts/build_projects.py --export-gifs` with ImageMagick installed. Its SVG shows the discovered vulnerability for readers who prefer reduced motion.
 
 The current selection uses public repository code and documentation. DevReview AI is identified as a hackathon prototype because the structural and source-code analysis functions are placeholders. FirebaseForms uses Swing forms and Firebase Realtime Database operations.
 

@@ -11,14 +11,14 @@
     "sources": ["https://github.com/Buraddomoon/AEGIS/blob/main/README.md", "https://github.com/Buraddomoon/AEGIS/blob/main/docs/architecture/overview.md"]
   },
   {
-    "slug": "argus-triage",
+    "slug": "argus-discovery",
     "name": "ARGUS",
     "repository": "Buraddomoon/ARGUS",
     "category": "APPLICATION SECURITY",
-    "summary": "Code vulnerabilities, ranked by risk",
+    "summary": "Finding vulnerabilities in code",
     "status": "In development",
     "animation_format": "gif",
-    "emblem": "risk-queue",
+    "emblem": "vulnerability-discovery",
     "description": "An application security project in development, designed to analyze submitted projects, grade findings by risk, and show which fixes to tackle first.",
     "sources": ["https://github.com/Buraddomoon/ARGUS#readme"]
   },
