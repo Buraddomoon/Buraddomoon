@@ -11,6 +11,18 @@
     "sources": ["https://github.com/Buraddomoon/AEGIS/blob/main/README.md", "https://github.com/Buraddomoon/AEGIS/blob/main/docs/architecture/overview.md"]
   },
   {
+    "slug": "argus",
+    "name": "ARGUS",
+    "repository": "Buraddomoon/ARGUS",
+    "category": "APPLICATION SECURITY",
+    "summary": "Vulnerability triage by risk",
+    "status": "In development",
+    "animation_format": "gif",
+    "emblem": "risk-queue",
+    "description": "An application security project in development, designed to analyze submitted projects, grade findings by risk, and show which fixes to tackle first.",
+    "sources": ["https://github.com/Buraddomoon/ARGUS#readme"]
+  },
+  {
     "slug": "rewind",
     "name": "Rewind",
     "repository": "Buraddomoon/reversible-debugger",
@@ -54,16 +66,5 @@
     "emblem": "platformer",
     "description": "A 2D gameplay prototype with movement, double jumps, NPC dialogue, collectibles and falling platforms.",
     "sources": ["https://github.com/Buraddomoon/2D-Unity/blob/main/Assets/Scripts/Player.cs", "https://github.com/Buraddomoon/2D-Unity/blob/main/Assets/Scripts/Dialogue%20Control.cs"]
-  },
-  {
-    "slug": "tarefas",
-    "name": "Tarefas API",
-    "repository": "Buraddomoon/Tarefas-API",
-    "category": "BACKEND STUDY",
-    "summary": "A layered task-management API",
-    "stack": "Java · Spring Boot · JPA",
-    "emblem": "tasks",
-    "description": "A task-management REST API with controllers, services, DTOs, mappers and a Spring Data JPA repository.",
-    "sources": ["https://github.com/Buraddomoon/Tarefas-API/blob/main/pom.xml", "https://github.com/Buraddomoon/Tarefas-API/blob/main/src/main/java/com/tarefasAPI/service/TarefaService.java"]
   }
 ]

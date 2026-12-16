@@ -8,11 +8,13 @@ To add or reorder a project, edit that file and run:
 python3 scripts/build_projects.py
 ```
 
-The generator rebuilds the individual animated SVGs and the README section between `PROJECTS:START` and `PROJECTS:END`. It uses Python's standard library, requires no API credentials, and leaves the rest of the README untouched. Projects are grouped in rows of three, with proportional image widths that fit the GitHub profile column. The “Explore all repositories” link also leads to projects that do not yet have an insignia.
+The generator rebuilds the SVGs and the README section between `PROJECTS:START` and `PROJECTS:END`. It uses Python's standard library, requires no API credentials, and leaves the rest of the README untouched. Projects are grouped in rows of three, with proportional image widths that fit the GitHub profile column. The “Explore all repositories” link also leads to projects that do not yet have an insignia.
 
-Use verified descriptions and source links. Keep `summary` brief enough for one line and `stack` to a few technologies. Available emblem drawings are `defense-test`, `reticle`, `cyberlab`, `helmet`, `correlation`, `shield`, `rewind`, `review`, `checkpoint`, `forms`, `platformer`, and `tasks`; a new drawing can be added to `frame()` in the generator. Each emblem has its own animation and a static fallback for reduced-motion preferences.
+Use verified descriptions and source links. Keep `summary` brief enough for one line and `stack` to a few technologies. For a project still being planned, use `status` in place of `stack`. New drawings can be added to `frame()` in the generator. Each emblem has its own animation and a static fallback for reduced motion.
 
-The current selection uses public repository code and documentation. DevReview AI is identified as a hackathon prototype because the structural and source-code analysis functions are placeholders. FirebaseForms is included at the profile owner’s request, with Swing forms and Firebase Realtime Database operations. Tarefas API adds a focused backend example with explicit controller, service, DTO, mapper and repository layers. Other book CRUD projects and the older portfolio were left out to keep the selection focused; forks are not presented as original projects.
+ARGUS uses an animated GIF. After editing its artwork, run `python3 scripts/build_projects.py --export-gifs` with ImageMagick installed. Its SVG shows the final priority queue for readers who prefer reduced motion.
+
+The current selection uses public repository code and documentation. DevReview AI is identified as a hackathon prototype because the structural and source-code analysis functions are placeholders. FirebaseForms uses Swing forms and Firebase Realtime Database operations.
 
 Visual inspiration: the idea of clickable project crests in [Gustavo Martins's profile](https://github.com/gustavomartins-dev). The pixel drawings here are original and use this profile's existing palette.
 

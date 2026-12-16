@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Build the profile's project gallery from projects.json. Python stdlib only."""
+import argparse
 from html import escape
 import json
 from math import cos, pi, sin
 from pathlib import Path
 import re
+import subprocess
+from tempfile import TemporaryDirectory
 from technology_icons import technology_row
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,6 +100,43 @@ def check(p, x, y, color="white", progress=1):
         p.line(points[0], points[1], color)
         q = min(1, (progress - .3) / .7)
         p.line(points[1], (x + 3 + 7 * q, y + 6 - 7 * q), color)
+
+
+def risk_queue(p, t):
+    # Findings move from an unordered inbox into a risk-ranked fix queue.
+    def progress(start, stop):
+        fraction = max(0, min(1, (t - start) / (stop - start)))
+        return fraction * fraction * (3 - 2 * fraction)
+
+    for row in (8, 23, 38):
+        for x in (4, 36):
+            p.polyline([(x, row + 6), (x, row + 10), (x + 4, row + 10)], "gray")
+            p.polyline([(x + 19, row), (x + 23, row), (x + 23, row + 4)], "gray")
+    p.line((62, 11), (62, 45), "gray")
+    for rank, row in enumerate((12, 27, 42)):
+        p.block(61, row, 3, 2, ("white", "blue", "gray")[rank])
+
+    for severity, color, x, y in [
+        (1, "gray", 4 + 32 * progress(.68, .82), 8 + 30 * progress(.51, .68)),
+        (2, "blue", 4 + 32 * progress(.36, .51), 23),
+        (3, "white", 4 + 32 * progress(.08, .21), 38 - 30 * progress(.21, .36)),
+    ]:
+        x, y = round(x), round(y)
+        p.block(x, y, 24, 11, "ink")
+        p.polyline([(x + 2, y), (x + 23, y), (x + 23, y + 8),
+                    (x + 21, y + 10), (x, y + 10), (x, y + 2)], color, True)
+        for column in range(severity):
+            height = 2 + 2 * column
+            p.block(x + 4 + 3 * column, y + 8 - height, 2, height, color)
+        p.line((x + 15, y + 4), (x + 20, y + 4), color)
+        p.line((x + 15, y + 6), (x + 18, y + 6), "gray")
+
+    # The urgent card docks first. A short accent travels along its top edge.
+    if .36 <= t < .51:
+        x = 36 + round(20 * progress(.36, .51))
+        p.block(x, 8, 3, 1, "blue")
+    p.polyline([(29, 49), (33, 49), (33, 47), (36, 50), (33, 53),
+                (33, 51), (29, 51)], "blue", True)
 
 
 def frame(emblem, t):
@@ -277,6 +317,8 @@ def frame(emblem, t):
             check(p,26,22,progress=min(1,(t-.55)/.16))
         p.line((21,52),(41,52),"gray")
         p.block(28,51,7,3,"blue" if t<.7 else "white")
+    elif emblem == "risk-queue":
+        risk_queue(p, t)
     elif emblem == "rewind":
         p.circle(31,26,22,"gray",-.18*pi,1.55*pi)
         p.circle(31,26,18,"blue",.10*pi,1.65*pi)
@@ -388,27 +430,55 @@ def text(content, x, y, size, color="white", tracking=0, weight=400):
     return f'<text x="{x}" y="{y}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="{size}" font-weight="{weight}" letter-spacing="{tracking}" fill="{COLORS[color]}">{escape(content)}</text>'
 
 
-def badge(project):
-    slug=project["slug"]
+def badge(project, still=None):
     duration=project.get("animation_seconds",4)
     title=escape(project["name"])
     desc=escape(project["description"])
     out=f'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="376" viewBox="0 0 320 376" role="img" aria-labelledby="title desc"><title id="title">{title}</title><desc id="desc">{desc}</desc>'
-    out+=f'<style>.frames{{animation:advance {duration}s steps({FRAMES},end) infinite;will-change:transform}}@keyframes advance{{to{{transform:translateX(-{FRAMES*256}px)}}}}@media(prefers-reduced-motion:reduce){{.frames{{animation:none;transform:none}}}}</style>'
+    if still is None:
+        out+=f'<style>.frames{{animation:advance {duration}s steps({FRAMES},end) infinite;will-change:transform}}@keyframes advance{{to{{transform:translateX(-{FRAMES*256}px)}}}}@media(prefers-reduced-motion:reduce){{.frames{{animation:none;transform:none}}}}</style>'
     out+=f'<path fill="{COLORS["ink"]}" d="M0 0h320v376H0z"/>'
-    out+=f'<g transform="translate(32 18)" shape-rendering="crispEdges"><defs><clipPath id="sprite"><path d="M0 0h256v224H0z"/></clipPath></defs><g clip-path="url(#sprite)"><g class="frames">'
-    for i in range(FRAMES):
-        out+=f'<g data-frame="{i}" transform="translate({i*256} 0)">{frame(project["emblem"],i/FRAMES).svg()}</g>'
-    out+='</g></g></g>'
+    out+='<g transform="translate(32 18)" shape-rendering="crispEdges">'
+    if still is None:
+        out+='<defs><clipPath id="sprite"><path d="M0 0h256v224H0z"/></clipPath></defs><g clip-path="url(#sprite)"><g class="frames">'
+        for i in range(FRAMES):
+            out+=f'<g data-frame="{i}" transform="translate({i*256} 0)">{frame(project["emblem"],i/FRAMES).svg()}</g>'
+        out+='</g></g>'
+    else:
+        out+=frame(project["emblem"],still).svg()
+    out+='</g>'
     out+=text(project["category"],160,263,10,"blue",1.25)
     out+=text(project["name"],160,296,29,weight=600)
     out+=text(project["summary"],160,323,13,"white")
-    out+=technology_row(project["stack"])
+    if "stack" in project:
+        out+=technology_row(project["stack"])
+    elif "status" in project:
+        out+=text(project["status"],160,347,10.5,"gray")
     out+=f'<path d="M32 366H288" stroke="{COLORS["gray"]}" stroke-width=".5"/>'
     return out+'</svg>'
 
 
+def export_gif(project, target):
+    # Render at 20 fps and hold the sorted queue before restarting the sequence.
+    count = round(project.get("animation_seconds", 4) * 20)
+    with TemporaryDirectory() as scratch:
+        frames = []
+        for index in range(count):
+            path = Path(scratch) / f"{index:03}.svg"
+            path.write_text(badge(project, still=index / count))
+            frames.append(str(path))
+        output = Path(scratch) / "badge.gif"
+        subprocess.run(
+            ["magick", "-delay", "5", *frames, "-loop", "0", "-layers", "Optimize", str(output)],
+            check=True,
+        )
+        target.write_bytes(output.read_bytes())
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export-gifs", action="store_true", help="Render GIF badges with ImageMagick")
+    args = parser.parse_args()
     projects=json.loads((ROOT/"projects.json").read_text())
     slugs=[p["slug"] for p in projects]
     assert len(slugs)==len(set(slugs)), "Duplicate project slug"
@@ -419,10 +489,19 @@ def main():
     for project in projects:
         assert re.fullmatch(r"[a-z0-9-]+",project["slug"])
         assert re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",project["repository"])
-        (ASSETS/f'{project["slug"]}.svg').write_text(badge(project))
+        slug = project["slug"]
+        gif = project.get("animation_format") == "gif"
+        (ASSETS/f"{slug}.svg").write_text(badge(project, still=.85 if gif else None))
+        if gif and args.export_gifs:
+            export_gif(project, ASSETS/f"{slug}.gif")
         url='https://github.com/'+project['repository']
         alt=f'{project["name"]} — {project["summary"]}. {project["category"].capitalize()}. Open repository.'
-        links.append(f'  <a href="{url}"><img src="./assets/projects/{project["slug"]}.svg" width="30%" alt="{escape(alt,quote=True)}" /></a>')
+        alt = escape(alt, quote=True)
+        img = f'<img src="./assets/projects/{slug}.svg" width="30%" alt="{alt}" />'
+        if gif:
+            img = (f'<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/projects/{slug}.svg" />'
+                   f'<img src="./assets/projects/{slug}.gif" width="30%" alt="{alt}" /></picture>')
+        links.append(f'  <a href="{url}">{img}</a>')
     rows=['<p align="center">\n'+'\n'.join(links[i:i+3])+'\n</p>' for i in range(0,len(links),3)]
     block='<!-- PROJECTS:START -->\n'+'\n\n'.join(rows)+'\n\n<p align="center"><a href="https://github.com/Buraddomoon?tab=repositories">Explore all repositories ↗</a></p>\n\n<details>\n<summary>Project index &amp; technical notes</summary>\n\n'
     for project in projects:

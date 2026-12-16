@@ -7,14 +7,14 @@ I'm a **Systems Analysis and Development graduate**, working in **DevOps at Chin
 <!-- PROJECTS:START -->
 <p align="center">
   <a href="https://github.com/Buraddomoon/AEGIS"><img src="./assets/projects/aegis.svg" width="30%" alt="ÆGIS — Detection validation &amp; evidence. Security automation. Open repository." /></a>
+  <a href="https://github.com/Buraddomoon/ARGUS"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/projects/argus.svg" /><img src="./assets/projects/argus.gif" width="30%" alt="ARGUS — Vulnerability triage by risk. Application security. Open repository." /></picture></a>
   <a href="https://github.com/Buraddomoon/reversible-debugger"><img src="./assets/projects/rewind.svg" width="30%" alt="Rewind — Explore execution in both directions. Developer tools. Open repository." /></a>
-  <a href="https://github.com/Buraddomoon/Hackaton-T2S"><img src="./assets/projects/devreview.svg" width="30%" alt="DevReview AI — AI-assisted repository review. Hackathon prototype. Open repository." /></a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/Buraddomoon/Hackaton-T2S"><img src="./assets/projects/devreview.svg" width="30%" alt="DevReview AI — AI-assisted repository review. Hackathon prototype. Open repository." /></a>
   <a href="https://github.com/Buraddomoon/FirebaseForms"><img src="./assets/projects/firebaseforms.svg" width="30%" alt="FirebaseForms — Book management with Firebase. Desktop application. Open repository." /></a>
   <a href="https://github.com/Buraddomoon/2D-Unity"><img src="./assets/projects/unity.svg" width="30%" alt="2D Unity — Movement, dialogue &amp; collectibles. Gameplay prototype. Open repository." /></a>
-  <a href="https://github.com/Buraddomoon/Tarefas-API"><img src="./assets/projects/tarefas.svg" width="30%" alt="Tarefas API — A layered task-management API. Backend study. Open repository." /></a>
 </p>
 
 <p align="center"><a href="https://github.com/Buraddomoon?tab=repositories">Explore all repositories ↗</a></p>
@@ -23,11 +23,11 @@ I'm a **Systems Analysis and Development graduate**, working in **DevOps at Chin
 <summary>Project index &amp; technical notes</summary>
 
 - [**ÆGIS**](https://github.com/Buraddomoon/AEGIS) — Purple team automation with scoped campaigns, approvals, telemetry correlation and traceable evidence.
+- [**ARGUS**](https://github.com/Buraddomoon/ARGUS) — An application security project in development, designed to analyze submitted projects, grade findings by risk, and show which fixes to tackle first.
 - [**Rewind**](https://github.com/Buraddomoon/reversible-debugger) — A visual reversible debugger with a Python-subset interpreter, delta history, sparse checkpoints and execution comparison.
 - [**DevReview AI**](https://github.com/Buraddomoon/Hackaton-T2S) — A DragonsHacka 2025 prototype that clones a GitHub repository and generates AI feedback from its README. Structure and source-code analysis helpers are still placeholders.
 - [**FirebaseForms**](https://github.com/Buraddomoon/FirebaseForms) — A desktop book manager with Java Swing forms and create, search, update and delete operations backed by Firebase Realtime Database.
 - [**2D Unity**](https://github.com/Buraddomoon/2D-Unity) — A 2D gameplay prototype with movement, double jumps, NPC dialogue, collectibles and falling platforms.
-- [**Tarefas API**](https://github.com/Buraddomoon/Tarefas-API) — A task-management REST API with controllers, services, DTOs, mappers and a Spring Data JPA repository.
 
 [ÆGIS architecture](https://github.com/Buraddomoon/AEGIS/blob/main/docs/architecture/overview.md) · [Rewind architecture](https://github.com/Buraddomoon/reversible-debugger/blob/main/docs/architecture.md)
 
