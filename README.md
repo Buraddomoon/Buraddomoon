@@ -65,4 +65,4 @@ I'm a **Systems Analysis and Development graduate**, working in **DevOps at Chin
 
 Open to collaboration on **backend systems**, **developer tools**, and **detection validation**. Architecture feedback, test cases, and reproducible bug reports are welcome.
 
-[LinkedIn](https://www.linkedin.com/in/fabio-lopes-31b46a373) · [ÆGIS issues](https://github.com/Buraddomoon/AEGIS/issues) · [Rewind issues](https://github.com/Buraddomoon/reversible-debugger/issues)
+[LinkedIn](https://www.linkedin.com/in/fabio-lopes-31b46a373) · [ÆGIS issues](https://github.com/Buraddomoon/AEGIS/issues) · [ARGUS issues](https://github.com/Buraddomoon/ARGUS/issues)
